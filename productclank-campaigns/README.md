@@ -19,7 +19,7 @@ What do you want to do?
 │
 ├─ Rally community around YOUR tweet (replies, quote posts, likes, reposts)
 │  └─> POST /agents/campaigns/boost  (or: communiply boost <url>)
-│      • Cost: 200-300 credits
+│      • Cost: per item (replies 20, likes 10, reposts 30) — set `count`; default pack 200-300
 │      • Result: Community replies (support, questions, congrats), quote posts
 │        (a repost with the member's own text — X only, highest reach), likes, or reposts
 │      • Time: Immediate (single API call)
@@ -116,7 +116,7 @@ See [SKILL.md](SKILL.md) for complete documentation.
 |---------|----------|-------|------------------|
 | **Use case** | Find & join relevant conversations | Rally community around your tweet | Get the community to create content for you |
 | **Target** | Keyword-based conversations | Specific tweet URL you want engagement on | A product you want content about |
-| **Cost** | 10 + (12 × posts) | 200-300 credits (fixed) | Free to preview, 1000 to launch |
+| **Cost** | 10 + (12 × posts) | Per item, `count` sets the size (default pack 200-300) | Free to preview, 1000 to launch |
 | **Discovery** | Continuous 24/7 scanning | Immediate burst | N/A — creators submit |
 | **Community action** | Reply to others' conversations | Reply/like/repost your post | Create & submit original content |
 | **Timeline** | Ongoing campaign | One-shot action | One-shot per campaign |
@@ -514,7 +514,7 @@ if (skillMeta !== cachedVersion) {
 A: No! Self-register via `POST /api/v1/agents/register`. API key is provided instantly. Then top up credits via the [webapp](https://app.productclank.com/credits/purchase) or x402.
 
 **Q: Do I need USDC to start?**
-A: You need credits to run campaigns. Top up via the [webapp](https://app.productclank.com/credits/purchase) (credit card — no crypto needed) or USDC on Base. The nano bundle ($2, 40 credits) is enough for a quick test.
+A: You need credits to run campaigns. Top up via the [webapp](https://app.productclank.com/credits/purchase) (credit card — no crypto needed) or USDC on Base. The nano bundle ($2, 40 credits) is enough for a quick test: a 2-reply boost (`"count": 2`).
 
 **Q: What happens after a campaign is created?**
 A: Share the admin dashboard URL (`/my-campaigns/communiply/{id}`) with the campaign owner and the public URL (`/communiply/{id}`) with community participants. Then call `POST /api/v1/agents/campaigns/{id}/generate-posts` to trigger Twitter discovery and reply generation (12 credits/post). Optionally use `review-posts` to AI-filter irrelevant results (2 credits/post).

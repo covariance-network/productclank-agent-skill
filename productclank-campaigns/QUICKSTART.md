@@ -41,7 +41,7 @@ This guide covers **Tier 1** (Quick Launch). See [SKILL.md](./SKILL.md) for Tier
 - Send USDC manually → submit tx hash
 - No special wallet required
 
-**Starting small?** The nano bundle ($2, 40 credits) is enough to test the API with a few posts.
+**Starting small?** The nano bundle ($2, 40 credits) pays for a 2-reply boost (`"count": 2`, 20 credits per reply) or ~3 Discover posts. A boost without `count` costs 200–300 credits, so on a nano balance always pass `count`.
 
 ---
 
@@ -111,13 +111,16 @@ communiply boost https://x.com/myproduct/status/123 --action replies \
 
 **Fastest path — Boost via API:**
 ```bash
-# After registration (Step 1 alone is enough — product_id is optional for Boost):
+# After registration + a top-up (product_id is optional for Boost).
+# count = how many replies: 20 credits each. 2 replies = 40 credits (one nano bundle).
+# Omit count for the default pack of 10 replies (200 credits).
 curl -X POST https://api.productclank.com/api/v1/agents/campaigns/boost \
   -H "Authorization: Bearer pck_live_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "post_url": "https://x.com/myproduct/status/123",
     "action_type": "replies",
+    "count": 2,
     "reply_guidelines": "Show excitement, ask about the new features",
     "post_text": "We just shipped v2.0! 10x faster response times."
   }'
@@ -126,7 +129,7 @@ curl -X POST https://api.productclank.com/api/v1/agents/campaigns/boost \
 # (then AI replies will reference the product name and enforce brand mentions).
 ```
 
-**Quote posts instead of replies (X only, also 200 credits):**
+**Quote posts instead of replies (X only, also 20 credits each — 200 for the default 10):**
 ```bash
 # Each member reposts your post WITH their own drafted text, so it lands in
 # THEIR followers' feed — the highest-reach boost action.
@@ -246,7 +249,7 @@ curl https://api.productclank.com/api/v1/agents/credits/balance \
 ✅ **Success:** Balance check returned — your API key works.
 ❌ **Error:** Check your API key is correct (starts with `pck_live_`)
 
-> **Next step:** Top up credits before creating a campaign. The nano bundle ($2, 40 credits) covers ~3 posts — enough for a quick test.
+> **Next step:** Top up credits before creating a campaign. The nano bundle ($2, 40 credits) covers a 2-reply boost (`"count": 2`) or ~3 Discover posts — enough for a quick test.
 
 ---
 
@@ -444,7 +447,7 @@ curl "https://api.productclank.com/api/v1/agents/credits/history?limit=5" \
 
 ### ❌ Trying to boost without enough credits
 **Problem:** 402 error
-**Fix:** Tweet boost costs 200-300 credits. Check balance first (`GET /credits/balance`). Top up via the [webapp](https://app.productclank.com/credits/purchase) or x402 if needed.
+**Fix:** A boost without `count` costs 200–300 credits. Check the balance first (`GET /credits/balance`). On a small balance, pass `count` (replies and quote posts are 20 credits each, likes 10). Otherwise top up via the [webapp](https://app.productclank.com/credits/purchase) or `POST /credits/topup` with a `bundle`.
 
 ### ❌ Passing product name instead of product UUID
 **Error:** "Product not found"  

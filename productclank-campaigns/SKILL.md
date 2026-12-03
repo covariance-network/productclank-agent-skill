@@ -4,7 +4,7 @@ description: Community-powered growth for builders. Boost amplifies your social 
 license: Proprietary
 metadata:
   author: ProductClank
-  version: "3.12.0"
+  version: "3.13.0"
   api_endpoint: https://api.productclank.com/api/v1/agents
   website: https://www.productclank.com
   web_ui: https://app.productclank.com/communiply/
@@ -28,33 +28,45 @@ Use Boost when the user has a post URL they want to amplify. One API call, insta
 
 ### Supported Platforms
 
-| Platform | Replies | Quote posts | Likes | Reposts |
-|----------|---------|-------------|-------|---------|
-| Twitter/X | Yes | Yes | Yes | Yes |
-| Instagram | Yes | — | Yes | — |
-| TikTok | Yes | — | Yes | — |
-| LinkedIn | Yes | — | Yes | — |
-| Reddit | Yes | — | Yes | — |
-| Farcaster | Yes | — | Yes | Yes |
-| YouTube | Yes | — | Yes | — |
+| Platform | Replies | Quote posts | Likes | Reposts | Bookmarks | Subscribers |
+|----------|---------|-------------|-------|---------|-----------|-------------|
+| Twitter/X | Yes | Yes | Yes | Yes | Yes | — |
+| Instagram | Yes | — | Yes | — | — | — |
+| TikTok | Yes | — | Yes | — | — | — |
+| LinkedIn | Yes | — | Yes | — | — | — |
+| Reddit | Yes | — | Yes | — | — | — |
+| Farcaster | Yes | — | Yes | Yes | — | — |
+| YouTube | Yes | — | Yes | — | — | Yes |
+
+A **bookmark** (X only) is a private save of the post, proved with a screenshot. A **subscriber** (YouTube only) is a member who subscribes to the channel behind the video. Members prove both in the web app.
 
 > **Quote posts are X-only.** A quote post is a repost **with the member's own text**, so it lands in that member's followers' feed as their own post — the highest-reach boost action. On any other platform, `action_type: "quote"` falls back to `replies` (see the fallback warning under [API](#api)).
 
 ### How It Works
 1. Provide a post URL from any supported platform
 2. Platform is auto-detected from the URL
-3. Choose action: replies, quote posts (X only), likes, or reposts (availability varies by platform)
+3. Choose the action (availability varies by platform) and, optionally, how many (`count`)
 4. Community members execute from their personal accounts
 5. You get authentic, third-party engagement
 
 ### Pricing
 
-| Action | What You Get | Credits |
-|--------|-------------|---------|
-| Replies | 10 AI-generated reply threads | 200 |
-| Quote posts | 10 AI-drafted quote posts (X only) | 200 |
-| Likes | 30 community likes | 300 |
-| Reposts | 10 community reposts | 300 |
+You pay per item. Set `count` to buy exactly as many as you need. Without `count` you get the default pack.
+
+| Action | Credits per item | `count` range | Default (no `count`) |
+|--------|------------------|---------------|----------------------|
+| Replies | 20 | 1–10 | 10 replies = 200 |
+| Quote posts (X only) | 20 | 1–10 | 10 quote posts = 200 |
+| Likes | 10 | 1–300 | 30 likes = 300 |
+| Reposts (X, Farcaster) | 30 | 1–100 | 10 reposts = 300 |
+| Bookmarks (X only) | 30 | 1–100 | 10 bookmarks = 300 |
+| Subscribers (YouTube only) | 30 | 1–100 | 10 subscribers = 300 |
+
+**The cheapest real test** is `count: 1` or `count: 2` replies: 20 or 40 credits. The nano bundle ($2, 40 credits) pays for 2 replies. A boost without `count` costs at least 200 credits, so a nano balance returns `402`.
+
+`GET /credits/balance` returns the live prices in `pricing.action_costs`. Quote those to the user, not this table, if they differ.
+
+**Members-only boost in your own space** (`space_id`, from `GET /spaces`): only that space's members see the slots, and the public network does not. It is billed at the space rate: 2 credits per reply or quote-post draft, 1 per like, 3 per repost or bookmark. Up to 100 text drafts. Subscribers cannot run in a space.
 
 ### API
 
@@ -66,16 +78,26 @@ POST /api/v1/agents/campaigns/boost
 {
   "post_url": "https://x.com/user/status/123456",
   "action_type": "replies",
+  "count": 3,
   "product_id": "optional — product UUID to link this boost to a ProductClank product",
   "reply_guidelines": "optional custom instructions",
   "post_text": "optional — pass post text to skip server-side fetch",
-  "post_author": "optional — post author username (used with post_text)"
+  "post_author": "optional — post author username (used with post_text)",
+  "spread_over_hours": 6,
+  "space_id": "optional — run members-only in this space"
 }
 ```
 
 > Only `post_url` is required. `tweet_url`, `tweet_text`, and `tweet_author` are still accepted for backward compatibility.
 
-> **`action_type` is `"replies"` (default) | `"quote"` | `"likes"` | `"repost"`.**
+| Field | Notes |
+|-------|-------|
+| `count` | How many items to buy. The price follows the count (see [Pricing](#pricing)). Out of range → `400 validation_error`. Omit for the default pack. |
+| `spread_over_hours` | Pace delivery: one slot goes out now, then at most 2 per hour, so the last lands within this many hours (max 72). Same price. Omit to release every slot now. |
+| `space_id` | Members-only boost in a space you own. Billed at the space rate. Omit for the public network. |
+| `defer_generation` + `callback_url` | Replies only. Respond in seconds with `generation: "processing"` and draft in the background; we POST the result to `callback_url` (public HTTPS) when done. |
+
+> **`action_type` is `"replies"` (default) | `"quote"` | `"likes"` | `"repost"` | `"bookmarks"` | `"subscribers"`.**
 > ⚠️ **Unsupported values fall back silently — at the price of what you actually got.** The server validates `action_type` against the platform's supported actions and turns anything unsupported into `replies`. `"quote"` on a LinkedIn URL charges 200 credits and buys *replies*, with no error. Check the platform table above before calling, and read `campaign.action_type` back off the response to confirm what was created.
 
 **Response:**
@@ -86,7 +108,12 @@ POST /api/v1/agents/campaigns/boost
     "id": "uuid",
     "campaign_number": "CP-042",
     "platform": "twitter",
-    "url": "https://app.productclank.com/communiply/uuid"
+    "action_type": "replies",
+    "is_reboost": false,
+    "reach": "public",
+    "space_id": null,
+    "url": "https://www.productclank.com/amplify/boost/uuid",
+    "admin_url": "https://www.productclank.com/amplify/workbench/uuid"
   },
   "post": {
     "id": "123456789",
@@ -96,14 +123,25 @@ POST /api/v1/agents/campaigns/boost
     "platform": "twitter"
   },
   "items_generated": 10,
+  "items_expected": 10,
+  "generation": "complete",
+  "delivery": { "mode": "immediate" },
   "credits": {
     "credits_used": 200,
+    "credits_pending": 0,
     "credits_remaining": 100
   }
 }
 ```
 
-**Consolidation:** All boost actions for the same product share one campaign. Boosting again adds to the existing campaign (`is_reboost: true`).
+- `campaign.url` is the public page members see. `campaign.admin_url` is where the user manages the campaign. Give the user both.
+- `generation`: `"complete"`, or `"processing"` with `defer_generation`.
+- `delivery.mode`: `"immediate"`, or `"paced"` with `spread_over_hours`.
+- `credits_pending` is above 0 only for a brand-new TikTok whose caption is not published yet. Drafts are made, and charged, when the caption appears. If it never appears, nothing is charged.
+
+**Every call makes a new campaign.** Boosting the same post or product again does not add to an earlier campaign; `is_reboost` is always `false`. To read a boost back, use `GET /agents/campaigns/{id}`, `GET /agents/campaigns/{id}/results` (spend vs outcomes) or `GET /agents/campaigns/{id}/activity`. All three are free.
+
+**Check the URL before you call.** When you pass `post_text`, the server does not fetch the post, so it cannot tell that the URL is wrong. A typo in the post id still creates the campaign and still bills.
 
 ### Quote Posts (the highest-reach action)
 
@@ -133,12 +171,12 @@ Practical notes:
 ### How to Run a Boost (Agent Interaction Guide)
 
 1. **Get the post URL** — ask the user for their post URL (the post they want community to engage with). Any supported platform works.
-2. **Choose action type** — ask: "How should the community engage? Replies (support, questions, congrats), quote posts (members repost it with their own take, in front of their own followers), likes, or reposts?" Default to replies if unclear. Note: quote posts are **X only**; reposts are Twitter and Farcaster only. Do not offer an action the user's platform doesn't support — an unsupported `action_type` silently becomes `replies` and still bills.
+2. **Choose the action** — ask: "How should the community engage? Replies (support, questions, congrats), quote posts (members repost it with their own take, in front of their own followers), likes, or reposts?" Default to replies if unclear. Note: quote posts are **X only**; reposts are Twitter and Farcaster only. Do not offer an action the user's platform doesn't support — an unsupported `action_type` silently becomes `replies` and still bills.
 3. **(Optional) Link a product** — if the user wants the boost associated with a product on ProductClank, search `GET /agents/products/search?q=<name>` and confirm with user (see [Confirm Product Selection](#confirm-product-selection)). Skip this step if the user has no product on ProductClank or doesn't want to link one — boosts run fine without `product_id`.
 4. **Get reply guidelines** (for replies and quote posts) — ask what kind of engagement they want: "Should community replies congratulate the team? Ask about features? Show excitement?" Use this to set `reply_guidelines` — it drafts quote-post text the same way
-5. **Confirm cost** — "This will use 200 credits for 10 community replies. Proceed?" (or "…for 10 community quote posts")
+5. **Choose the size and confirm the cost** — ask how many (`count`), then say the price: "3 community replies cost 60 credits. Proceed?" If the user's balance is small, offer a smaller `count` instead of a top-up: 1 reply is 20 credits.
 6. **Execute** — `POST /agents/campaigns/boost`
-7. **Share results** — show campaign URL and credits remaining
+7. **Share results** — show `campaign.url`, `campaign.admin_url` and `credits_remaining`. If the call returns `422 needs_guidance`, nothing was charged: ask the user what the replies should say, then call again with `reply_guidelines` and/or `post_text`.
 
 ### Complete Boost Example
 
@@ -911,7 +949,7 @@ For complete API reference, see [references/API_REFERENCE.md](references/API_REF
 
 ### For Boost
 - Use `reply_guidelines` to control the tone and focus of generated replies (and of quote-post text)
-- **Want reach rather than a busy thread? Use `action_type: "quote"`** — quote posts publish to each member's own followers instead of under your post. X only, same 200 credits as replies
+- **Want reach rather than a busy thread? Use `action_type: "quote"`** — quote posts publish to each member's own followers instead of under your post. X only, same 20 credits per item as replies
 - Boost works best on posts less than 48 hours old
 - You can boost the same post multiple times with different action types
 - For non-Twitter platforms, pass `post_text` to ensure reliable reply generation
@@ -925,7 +963,7 @@ For complete API reference, see [references/API_REFERENCE.md](references/API_REF
 - **Provide reply guidelines** with brand voice, key value props, and boundaries
 
 ### General
-- Direct users to the dashboard after campaign creation: `https://app.productclank.com/communiply/{id}`
+- Direct users to the dashboard after campaign creation: the `admin_url` in the create response
 - Add users as delegators so they can manage campaigns in the webapp
 - Top up credits via the [webapp](https://app.productclank.com/credits/purchase) or x402 (`POST /agents/credits/topup`) for autonomous agents
 
@@ -966,10 +1004,12 @@ curl -X POST https://api.productclank.com/api/v1/agents/support \
 |--------|-------|-----|
 | 400 | `validation_error` | Check required fields |
 | 401 | `unauthorized` | Verify API key starts with `pck_live_` |
-| 402 | `insufficient_credits` | Top up via webapp or `/credits/topup` |
+| 402 | `insufficient_credits` | Boost: try a smaller `count` first. Otherwise top up via the webapp or `POST /credits/topup` with a `bundle` (`nano`, `micro`, …) |
 | 403 | `forbidden` | Check campaign ownership or trusted agent status |
 | 404 | `not_found` | Verify product/campaign ID |
+| 422 | `needs_guidance` | Boost: no replies could be drafted from the post. Nothing was charged. Ask the user what the replies should say, then retry with `reply_guidelines` and/or `post_text` |
 | 429 | `rate_limit_exceeded` | Wait until next day (10 campaigns/day default) |
+| 503 | `post_fetch_failed` | Boost replies / quote posts: the server could not read the post. Retry with `post_text` |
 
 ---
 

@@ -74,7 +74,7 @@ Connected Apps.
 | GET | `/agents/campaigns/{id}/research` | Bearer | Free | Get cached research results |
 | GET | `/agents/campaigns/{id}/posts` | Bearer | Free | Read discovered posts + replies |
 | POST | `/agents/campaigns/{id}/regenerate-replies` | Bearer | 5 credits/reply | Regenerate replies with new instructions |
-| POST | `/agents/campaigns/boost` | Bearer | 200-300 credits | Boost a specific tweet |
+| POST | `/agents/campaigns/boost` | Bearer | Per item (`count`); default pack 200-300 | Boost a specific post |
 | POST | `/agents/campaigns/content` | Bearer | Free (`dry_run`) / 1000 credits | Preview or launch a content campaign |
 | GET | `/agents/campaigns/content/{campaignId}` | Bearer | Free | Read a content campaign's submissions, state and winners |
 | POST | `/agents/campaigns/ai-visibility` | Bearer | Free (`dry_run`) / 1000 credits (flat) | Preview or launch an AI-visibility check (real people ask ChatGPT / Claude about the product) |
@@ -726,7 +726,7 @@ AI-powered review of discovered posts against custom relevancy rules. Scores eac
 
 ## POST /api/v1/agents/campaigns/boost
 
-Rally your community to engage with a specific social post — replies, quote posts, likes, or reposts. Supports Twitter/X, Instagram, TikTok, LinkedIn, Reddit, Farcaster, and YouTube. **Cost: 200-300 credits.**
+Rally your community to engage with a specific social post — replies, quote posts, likes, reposts, bookmarks (X) or subscribers (YouTube). Supports Twitter/X, Instagram, TikTok, LinkedIn, Reddit, Farcaster, and YouTube. **Cost: per item — set `count`; without it you buy the default pack (200-300 credits).** Every call creates a new campaign.
 
 ### Request Body
 
@@ -734,7 +734,12 @@ Rally your community to engage with a specific social post — replies, quote po
 |-------|------|----------|-------------|
 | `post_url` | string | Yes | Post URL from any supported platform. Platform is auto-detected. |
 | `product_id` | string (UUID) | No | Optional product to associate. If omitted, AI replies use generic amplification language ("this post") and brand-mention enforcement is skipped. |
-| `action_type` | string | No | "replies" (default) \| "quote" \| "likes" \| "repost" — availability varies by platform. `"quote"` = a repost WITH the member's own AI-drafted text (**X only**, needs post text like replies) |
+| `action_type` | string | No | "replies" (default) \| "quote" \| "likes" \| "repost" \| "bookmarks" \| "subscribers" — availability varies by platform. `"quote"` = a repost WITH the member's own AI-drafted text (**X only**, needs post text like replies). `"bookmarks"` X only; `"subscribers"` YouTube only |
+| `count` | integer | No | How many items to buy; the price follows it. Replies / quote 1–10, likes 1–300, repost / bookmarks / subscribers 1–100. Omit for the default pack. Out of range → `400` |
+| `spread_over_hours` | integer | No | Pace delivery: one slot now, then at most 2 per hour; the last lands within this many hours (max 72). Same price |
+| `space_id` | string (UUID) | No | Members-only boost in a space you own (from `GET /spaces`). Billed at the space rate (2 per reply / quote draft, 1 per like, 3 per repost / bookmark); up to 100 text drafts. Not for subscribers |
+| `defer_generation` | boolean | No | Replies only: respond in seconds with `generation: "processing"`; drafts are made in the background |
+| `callback_url` | string | No | Public HTTPS URL; with `defer_generation` we POST the final result there |
 | `reply_guidelines` | string | No | Custom AI instructions for community replies (and for quote-post text) |
 | `post_text` | string | No | Post text — skips server-side fetch (recommended for non-Twitter platforms) |
 | `post_author` | string | No | Post author username (used with `post_text`) |
@@ -744,26 +749,30 @@ Rally your community to engage with a specific social post — replies, quote po
 
 ### Supported Platforms & Actions
 
-| Platform | URL Pattern | Replies | Quote posts | Likes | Reposts |
-|----------|-------------|---------|-------------|-------|---------|
-| Twitter/X | `x.com/*/status/*` or `twitter.com/*/status/*` | Yes | Yes | Yes | Yes |
-| Instagram | `instagram.com/p/*` or `instagram.com/reel/*` | Yes | — | Yes | — |
-| TikTok | `tiktok.com/@*/video/*` | Yes | — | Yes | — |
-| LinkedIn | `linkedin.com/posts/*` | Yes | — | Yes | — |
-| Reddit | `reddit.com/r/*/comments/*` | Yes | — | Yes | — |
-| Farcaster | `warpcast.com/*/0x*` | Yes | — | Yes | Yes |
-| YouTube | `youtube.com/watch?v=*` or `youtu.be/*` | Yes | — | Yes | — |
+| Platform | URL Pattern | Replies | Quote posts | Likes | Reposts | Bookmarks | Subscribers |
+|----------|-------------|---------|-------------|-------|---------|-----------|-------------|
+| Twitter/X | `x.com/*/status/*` or `twitter.com/*/status/*` | Yes | Yes | Yes | Yes | Yes | — |
+| Instagram | `instagram.com/p/*` or `instagram.com/reel/*` | Yes | — | Yes | — | — | — |
+| TikTok | `tiktok.com/@*/video/*` | Yes | — | Yes | — | — | — |
+| LinkedIn | `linkedin.com/posts/*` | Yes | — | Yes | — | — | — |
+| Reddit | `reddit.com/r/*/comments/*` | Yes | — | Yes | — | — | — |
+| Farcaster | `warpcast.com/*/0x*` | Yes | — | Yes | Yes | — | — |
+| YouTube | `youtube.com/watch?v=*` or `youtu.be/*` | Yes | — | Yes | — | — | Yes |
 
 > ⚠️ **Unsupported action types fall back silently, at the price of what you actually got.** `action_type` is validated against the platform's supported actions and anything unsupported becomes `replies` — `"quote"` on a LinkedIn URL charges 200 credits for replies, with no error. Check this table before calling, and read `campaign.action_type` back off the response.
 
 ### Credit Costs
 
-| Action | Items Generated | Credits |
-|--------|----------------|---------|
-| `replies` | 10 AI replies | 200 |
-| `quote` | 10 AI-drafted quote posts (X only) | 200 |
-| `likes` | 30 like tasks | 300 |
-| `repost` | 10 repost tasks | 300 |
+| Action | Credits per item | `count` range | Default pack (no `count`) |
+|--------|------------------|---------------|---------------------------|
+| `replies` | 20 | 1–10 | 10 AI replies = 200 |
+| `quote` | 20 | 1–10 | 10 AI-drafted quote posts (X only) = 200 |
+| `likes` | 10 | 1–300 | 30 like tasks = 300 |
+| `repost` | 30 | 1–100 | 10 repost tasks = 300 |
+| `bookmarks` | 30 | 1–100 | 10 bookmark tasks (X only) = 300 |
+| `subscribers` | 30 | 1–100 | 10 subscriber tasks (YouTube only) = 300 |
+
+`GET /credits/balance` returns the live prices in `pricing.action_costs`.
 
 **Quote posts** are the highest-reach action: a quote is a repost carrying the member's own drafted text, so it publishes to **their** followers' feeds instead of sitting under your post. Proof is the member's own quote-post URL — the platform author-matches it against their linked X handle and verifies it actually quotes the boosted post, so a plain tweet or a quote of something else is rejected and earns nothing.
 
@@ -778,8 +787,10 @@ Rally your community to engage with a specific social post — replies, quote po
     "platform": "twitter",
     "action_type": "replies",
     "is_reboost": false,
-    "url": "https://app.productclank.com/communiply/uuid",
-    "admin_url": "https://app.productclank.com/my-campaigns/communiply/uuid"
+    "reach": "public",
+    "space_id": null,
+    "url": "https://www.productclank.com/amplify/boost/uuid",
+    "admin_url": "https://www.productclank.com/amplify/workbench/uuid"
   },
   "post": {
     "id": "123456789",
@@ -790,12 +801,34 @@ Rally your community to engage with a specific social post — replies, quote po
   },
   "tweet": { ... },
   "items_generated": 10,
+  "items_expected": 10,
+  "generation": "complete",
+  "waiting_for_post_text": false,
+  "delivery": { "mode": "immediate" },
   "credits": {
     "credits_used": 200,
+    "credits_pending": 0,
     "credits_remaining": 90
   }
 }
 ```
+
+- `is_reboost` is always `false`: every call creates a new campaign.
+- `generation`: `"complete"`, or `"processing"` with `defer_generation`. `delivery.mode`: `"immediate"`, or `"paced"` with `spread_over_hours`.
+- `credits_pending` / `waiting_for_post_text`: a brand-new TikTok whose caption is not published yet. Drafts are made, and charged, when it appears; if it never appears, nothing is charged.
+
+### Errors
+
+| Status | Error | Meaning |
+|--------|-------|---------|
+| 400 | `validation_error` | Missing `post_url`, unsupported URL, `count` or `spread_over_hours` out of range |
+| 402 | `insufficient_credits` | Balance too low. Response has `credits_required`, `credits_available` and `topup_options`. Try a smaller `count` first |
+| 404 | `not_found` | `product_id` does not exist |
+| 422 | `needs_guidance` | No reply could be drafted from the post. Nothing was charged; the campaign is closed. Ask the user what replies should say and retry with `reply_guidelines` and/or `post_text` |
+| 429 | `rate_limit_exceeded` | Daily campaign limit for this agent |
+| 503 | `post_fetch_failed` | Replies / quote posts: the post text could not be read. Retry with `post_text` |
+
+> When you pass `post_text`, the server does not fetch the post, so a wrong post id is not detected — the campaign is created and billed. Check the URL first.
 
 > The `tweet` field is kept for backward compatibility. New integrations should use `post`.
 
