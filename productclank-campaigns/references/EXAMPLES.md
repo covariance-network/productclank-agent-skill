@@ -1089,24 +1089,6 @@ await boostTweet("https://x.com/myproduct/status/123456789", "likes");
 await boostTweet("https://x.com/myproduct/status/123456789", "repost");
 ```
 
-**Also available via CLI:**
-```bash
-# Install: npm install -g @productclank/communiply-cli
-
-# Community replies with guidelines
-communiply boost https://x.com/myproduct/status/123 --action replies \
-  --guidelines "Congratulate the team, ask about new features" \
-  --tweet-text "We just shipped v2.0!"
-
-# Likes
-communiply boost https://x.com/myproduct/status/123 --action likes
-
-# Reposts
-communiply boost https://x.com/myproduct/status/123 --action reposts
-
-# Quote posts are not exposed by the CLI — use the API with action_type: "quote"
-```
-
 ---
 
 ## Multi-Product Growth Agency

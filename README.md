@@ -40,7 +40,6 @@ Agent API base: `https://api.productclank.com/api/v1/agents`
 - Agent docs (human + machine views): https://productclank.com/agents
 - Developer docs: https://productclank.com/developers
 - Machine-readable API: https://api.productclank.com/api/v1/docs
-- CLI: https://github.com/covariance-network/communiply-cli
 
 ## License
 

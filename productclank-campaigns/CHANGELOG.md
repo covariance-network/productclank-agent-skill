@@ -5,6 +5,20 @@ All notable changes to the ProductClank Agent Skill will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.13.0] - 2026-12-03
+
+### Fixed - Boost docs now match the live API
+- **Per-item pricing and `count`**: boosts bill per item (replies / quote posts 20, likes 10, reposts / bookmarks / subscribers 30) and `count` sets the size. The 200-300 credit packs are only the default when `count` is omitted. The nano bundle ($2, 40 credits) now has a working first test: `"count": 2` replies.
+- **All action types**: added `bookmarks` (X) and `subscribers` (YouTube) to the platform tables and `action_type` values.
+- **More request fields**: `spread_over_hours` (paced delivery), `space_id` (members-only boost at the space rate), `defer_generation` + `callback_url`.
+- **Response**: real `url` / `admin_url` (`/amplify/boost/{id}`, `/amplify/workbench/{id}`), plus `items_expected`, `generation`, `delivery`, `credits_pending`.
+- **Removed the wrong "consolidation" claim**: every boost call creates a new campaign; `is_reboost` is always `false`.
+- **Errors**: documented `422 needs_guidance` (nothing charged; ask the user, retry with guidance), `503 post_fetch_failed`, and the boost-specific `402` advice (try a smaller `count` first; a card top-up needs a `bundle`).
+- Warned that a wrong post id is not detected when `post_text` is passed, and still bills.
+
+### Removed
+- **CLI references.** `communiply-cli` cannot be installed today (not on npm; the GitHub install has no build step). The docs no longer point to it. Use the API, this skill, or the MCP connector.
+
 ## [3.12.0] - 2026-11-08
 
 ### Added - parity with the MCP connector
