@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Errors**: documented `422 needs_guidance` (nothing charged; ask the user, retry with guidance), `503 post_fetch_failed`, and the boost-specific `402` advice (try a smaller `count` first; a card top-up needs a `bundle`).
 - Warned that a wrong post id is not detected when `post_text` is passed, and still bills.
 
+### Removed
+- **CLI references.** `communiply-cli` cannot be installed today (not on npm; the GitHub install has no build step). The docs no longer point to it. Use the API, this skill, or the MCP connector.
+
 ## [3.12.0] - 2026-11-08
 
 ### Added - parity with the MCP connector

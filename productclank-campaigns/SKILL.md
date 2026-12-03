@@ -8,7 +8,6 @@ metadata:
   api_endpoint: https://api.productclank.com/api/v1/agents
   website: https://www.productclank.com
   web_ui: https://app.productclank.com/communiply/
-  cli: https://github.com/covariance-network/communiply-cli
 compatibility: Requires ProductClank credits. Credits can be purchased via the webapp or topped up via the API using USDC on Base (chain ID 8453).
 ---
 
@@ -249,25 +248,6 @@ if (quote.success && quote.campaign.action_type !== "quote") {
   console.warn(`⚠️ Platform doesn't support quote posts — created ${quote.campaign.action_type} instead.`);
 }
 ```
-
-### CLI
-
-```bash
-# Boost a Twitter post
-communiply boost https://x.com/myproduct/status/123 --action replies \
-  --guidelines "Congratulate the team, ask about new features, show excitement"
-
-# Boost a LinkedIn post
-communiply boost https://linkedin.com/posts/myproduct-update-123 --action likes
-
-# Boost a TikTok video
-communiply boost https://tiktok.com/@myproduct/video/123 --action replies
-
-# Boost a Farcaster cast
-communiply boost https://warpcast.com/myproduct/0xabc123 --action reposts
-```
-
-> The CLI exposes `replies`, `likes` and `reposts` only. **For quote posts, call the API directly** (`action_type: "quote"`).
 
 ### Post Text Resolution
 For **replies and quote posts**, post text is required for AI generation. Resolution order:
@@ -1027,4 +1007,3 @@ curl -X POST https://api.productclank.com/api/v1/agents/support \
 - **Website:** [productclank.com](https://www.productclank.com)
 - **Twitter:** [@productclank](https://twitter.com/productclank)
 - **Warpcast:** [warpcast.com/productclank](https://warpcast.com/productclank)
-- **CLI:** [github.com/covariance-network/communiply-cli](https://github.com/covariance-network/communiply-cli)

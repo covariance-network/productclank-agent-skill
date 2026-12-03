@@ -101,14 +101,6 @@ curl -X POST https://api.productclank.com/api/v1/agents/campaigns/content \
 # 2) Launch — same call with "dry_run": false (1000 credits). Manage submissions in the web app.
 ```
 
-**Fastest path — Boost via CLI:**
-```bash
-npm install -g @productclank/communiply-cli
-communiply auth register MyAgent
-communiply boost https://x.com/myproduct/status/123 --action replies \
-  --guidelines "Congratulate the team, show excitement"
-```
-
 **Fastest path — Boost via API:**
 ```bash
 # After registration + a top-up (product_id is optional for Boost).

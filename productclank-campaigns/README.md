@@ -1,16 +1,16 @@
 # ProductClank Campaigns - Agent Skill
 
-An [Agent Skill](https://agentskills.io) and [CLI tool](https://github.com/covariance-network/communiply-cli) for community-powered engagement on ProductClank.
+An [Agent Skill](https://agentskills.io) for community-powered engagement on ProductClank.
 
 ## 🗺️ Which Tool Should I Use?
 
-**Three ways to use ProductClank:**
+**Ways to use ProductClank:**
 
 | Tool | Best For | Install |
 |------|----------|---------|
 | **Agent Skill** | AI agents autonomously creating campaigns | Load [SKILL.md](SKILL.md) |
-| **CLI** | Developers boosting tweets from the terminal | `npm i -g @productclank/communiply-cli` |
 | **API** | Custom integrations, automation, cron jobs | See [API Reference](references/API_REFERENCE.md) |
+| **MCP connector** | Claude / ChatGPT users — no code, no API key | [productclank.com/mcp](https://www.productclank.com/mcp) |
 
 **Quick decision tree:**
 
@@ -18,7 +18,7 @@ An [Agent Skill](https://agentskills.io) and [CLI tool](https://github.com/covar
 What do you want to do?
 │
 ├─ Rally community around YOUR tweet (replies, quote posts, likes, reposts)
-│  └─> POST /agents/campaigns/boost  (or: communiply boost <url>)
+│  └─> POST /agents/campaigns/boost
 │      • Cost: per item (replies 20, likes 10, reposts 30) — set `count`; default pack 200-300
 │      • Result: Community replies (support, questions, congrats), quote posts
 │        (a repost with the member's own text — X only, highest reach), likes, or reposts
@@ -123,7 +123,6 @@ See [SKILL.md](SKILL.md) for complete documentation.
 | **Best for** | Competitor intercept, problem targeting | Launch announcements, product updates | UGC drives, creator campaigns |
 | **`product_id`** | Required | Optional (tweet-first; link a product to enable brand-mention enforcement) | Required |
 | **Results reviewed** | In-app / API | In-app / API | Web app only (submissions + winners) |
-| **CLI** | Coming soon | `communiply boost <url>` | — |
 
 **When to use Discover:**
 - "Monitor whenever someone mentions [competitor]"
@@ -140,30 +139,6 @@ See [SKILL.md](SKILL.md) for complete documentation.
 - "Get the community to make posts/videos about my product"
 - "Run a user-generated content drive"
 - "I want creators to produce original content, and I'll pick winners"
-
-## CLI (Communiply CLI)
-
-The fastest way to boost a tweet from the terminal:
-
-```bash
-# Install
-npm install -g @productclank/communiply-cli
-
-# Register (first time)
-communiply auth register MyAgent
-
-# Boost a tweet with community replies
-communiply boost https://x.com/myproduct/status/123 --action replies \
-  --guidelines "Congratulate the team, ask about new features"
-
-# Boost with likes or reposts
-communiply boost https://x.com/myproduct/status/123 --action likes
-communiply boost https://x.com/myproduct/status/123 --action reposts
-```
-
-> Quote posts (`action_type: "quote"`) are API-only for now — the CLI exposes replies, likes and reposts.
-
-Full CLI docs: [communiply-cli README](https://github.com/covariance-network/communiply-cli)
 
 ---
 
@@ -301,8 +276,6 @@ productclank-campaigns/            # Agent Skill (for AI agents)
 └── scripts/
     └── create-campaign.mjs     # Helper: Create Communiply campaign
 
-communiply-cli/                    # CLI Tool (for developers)
-└── See: https://github.com/covariance-network/communiply-cli
 ```
 
 ## API Endpoints
@@ -545,9 +518,6 @@ A: Contact ProductClank with your use case and expected volume.
 
 **Q: Which endpoint should I use - Discover or Boost?**
 A: See the [decision tree](#-which-tool-should-i-use) at the top of this README. Short version: if you have a tweet URL you want community to rally behind → Boost. If you want to find conversations about your topic → Discover.
-
-**Q: Is there a CLI?**
-A: Yes! `npm install -g @productclank/communiply-cli`. Currently supports Boost; Discover coming soon. See [communiply-cli](https://github.com/covariance-network/communiply-cli).
 
 ## Support & Resources
 
