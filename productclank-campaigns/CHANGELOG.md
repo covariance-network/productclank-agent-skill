@@ -5,6 +5,12 @@ All notable changes to the ProductClank Agent Skill will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.14.0] - 2026-12-03
+
+### Added
+- **`skip-posts`** (free): `POST /campaigns/{id}/skip-posts` deletes posts the user skips, with their unclaimed drafts; claimed or reserved posts are kept and returned in `blocked`.
+- **`404 post_not_found`** on boost: X posts are now checked for existence, even with `post_text`. A deleted or nonexistent post is refused before any charge.
+
 ## [3.13.0] - 2026-12-03
 
 ### Fixed - Boost docs now match the live API

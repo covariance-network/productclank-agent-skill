@@ -4,7 +4,7 @@ description: Community-powered growth for builders. Boost amplifies your social 
 license: Proprietary
 metadata:
   author: ProductClank
-  version: "3.13.0"
+  version: "3.14.0"
   api_endpoint: https://api.productclank.com/api/v1/agents
   website: https://www.productclank.com
   web_ui: https://app.productclank.com/communiply/
@@ -140,7 +140,7 @@ POST /api/v1/agents/campaigns/boost
 
 **Every call makes a new campaign.** Boosting the same post or product again does not add to an earlier campaign; `is_reboost` is always `false`. To read a boost back, use `GET /agents/campaigns/{id}`, `GET /agents/campaigns/{id}/results` (spend vs outcomes) or `GET /agents/campaigns/{id}/activity`. All three are free.
 
-**Check the URL before you call.** When you pass `post_text`, the server does not fetch the post, so it cannot tell that the URL is wrong. A typo in the post id still creates the campaign and still bills.
+**Check the URL before you call.** For X posts the server checks that the post exists, even when you pass `post_text`. A deleted or nonexistent post returns `404 post_not_found` and nothing is charged. For other platforms, a URL sent with `post_text` is not checked: a typo in the post id still creates the campaign and still bills.
 
 ### Quote Posts (the highest-reach action)
 
@@ -347,7 +347,10 @@ Discovers relevant tweets and generates AI replies for each.
 ```
 GET  /api/v1/agents/campaigns/{id}/posts?include_replies=true
 POST /api/v1/agents/campaigns/{id}/regenerate-replies
+POST /api/v1/agents/campaigns/{id}/skip-posts   # free — delete posts the user decides to skip
 ```
+
+`skip-posts` takes `{"post_ids": ["..."]}` (1–100). It deletes those posts and their unclaimed reply drafts. A post with a claimed reply or an active reservation is kept and returned in `blocked`; unknown ids come back in `not_found`.
 
 ### When to Use Discover
 - "Create a Twitter campaign" / "find relevant conversations"
@@ -989,6 +992,7 @@ curl -X POST https://api.productclank.com/api/v1/agents/support \
 | 404 | `not_found` | Verify product/campaign ID |
 | 422 | `needs_guidance` | Boost: no replies could be drafted from the post. Nothing was charged. Ask the user what the replies should say, then retry with `reply_guidelines` and/or `post_text` |
 | 429 | `rate_limit_exceeded` | Wait until next day (10 campaigns/day default) |
+| 404 | `post_not_found` | Boost: the X post does not exist or was deleted. Fix `post_url`. Nothing charged |
 | 503 | `post_fetch_failed` | Boost replies / quote posts: the server could not read the post. Retry with `post_text` |
 
 ---

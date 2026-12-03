@@ -74,6 +74,7 @@ Connected Apps.
 | GET | `/agents/campaigns/{id}/research` | Bearer | Free | Get cached research results |
 | GET | `/agents/campaigns/{id}/posts` | Bearer | Free | Read discovered posts + replies |
 | POST | `/agents/campaigns/{id}/regenerate-replies` | Bearer | 5 credits/reply | Regenerate replies with new instructions |
+| POST | `/agents/campaigns/{id}/skip-posts` | Bearer | Free | Delete posts the user skips (and their unclaimed drafts); keeps claimed/reserved posts |
 | POST | `/agents/campaigns/boost` | Bearer | Per item (`count`); default pack 200-300 | Boost a specific post |
 | POST | `/agents/campaigns/content` | Bearer | Free (`dry_run`) / 1000 credits | Preview or launch a content campaign |
 | GET | `/agents/campaigns/content/{campaignId}` | Bearer | Free | Read a content campaign's submissions, state and winners |
@@ -826,9 +827,10 @@ Rally your community to engage with a specific social post — replies, quote po
 | 404 | `not_found` | `product_id` does not exist |
 | 422 | `needs_guidance` | No reply could be drafted from the post. Nothing was charged; the campaign is closed. Ask the user what replies should say and retry with `reply_guidelines` and/or `post_text` |
 | 429 | `rate_limit_exceeded` | Daily campaign limit for this agent |
+| 404 | `post_not_found` | X post does not exist or was deleted. Fix `post_url`. Nothing charged |
 | 503 | `post_fetch_failed` | Replies / quote posts: the post text could not be read. Retry with `post_text` |
 
-> When you pass `post_text`, the server does not fetch the post, so a wrong post id is not detected — the campaign is created and billed. Check the URL first.
+> X posts are checked for existence even when you pass `post_text`: a deleted or nonexistent post returns `404 post_not_found` and nothing is charged. On other platforms, a URL sent with `post_text` is not checked — a wrong post id is created and billed. Check the URL first.
 
 > The `tweet` field is kept for backward compatibility. New integrations should use `post`.
 
@@ -1501,6 +1503,14 @@ Read discovered posts with their replies. **Free.** Use this to review results b
 - `404` — Campaign not found
 
 ---
+
+## POST /api/v1/agents/campaigns/{campaignId}/skip-posts
+
+Delete posts the user decides to skip, with their unclaimed reply drafts. **Free.**
+
+Body: `{"post_ids": ["<post uuid>", ...]}` — 1 to 100 ids from `GET /campaigns/{id}/posts`.
+
+Partial success: deletable posts are deleted. A post with a claimed reply or an active reservation is kept and listed in `blocked` (`reason`: `claimed` | `reserved`). Ids that are not posts of this campaign come back in `not_found`. The response also has `deleted` (count) and `deleted_ids`.
 
 ## POST /api/v1/agents/campaigns/{campaignId}/regenerate-replies
 
