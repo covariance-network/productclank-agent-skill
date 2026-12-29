@@ -4,7 +4,7 @@ description: Community-powered growth for builders. Boost amplifies your social 
 license: Proprietary
 metadata:
   author: ProductClank
-  version: "3.13.0"
+  version: "3.15.0"
   api_endpoint: https://api.productclank.com/api/v1/agents
   website: https://www.productclank.com
   web_ui: https://app.productclank.com/communiply/
@@ -392,6 +392,7 @@ Architecture: `Cron job → Trend detection → POST /campaigns → POST /genera
 - **Reply style**: Tone tags (e.g., `["friendly", "technical", "casual"]`)
 - **Reply length**: "very-short" | "short" | "medium" | "long" | "mixed"
 - **Custom guidelines**: Specific instructions for AI reply generation (brand voice, do's and don'ts)
+- **Language** (X only): `language` = `he`, `es`, `pt` or `fr` when the audience posts in Hebrew, Spanish, Portuguese or French. Write the keywords in that language too, the way people really type them
 - **Filters**: `min_follower_count` (default 100), `max_post_age_days`, `require_verified`
 
 **Step 2: Confirm product selection** (see [Confirm Product Selection](#confirm-product-selection-required))
@@ -523,7 +524,8 @@ await fetch(`${API}/campaigns/${campaign.campaign.id}/regenerate-replies`, {
 | `reply_guidelines` | string | auto | Custom AI generation instructions |
 | `reply_approach` | enum | mention | **X only.** `mention` = awareness (product in the thread); `flag` = sales (tag the brand/founder at the lead) |
 | `reply_tag_accounts` | string[] | — | **X only, for `flag`.** Up to 2 handles to tag, brand first then founder |
-| `min_follower_count` | number | 100 | Min followers filter |
+| `language` | enum | English | **X only.** Language of the posts found and of the drafts: `he` (Hebrew), `es` (Spanish), `pt` (Portuguese), `fr` (French). Omit for English. Keywords are searched as given, so write them in that language |
+| `min_follower_count` | number | 100 | Min followers filter (30 with `language: "he"`) |
 | `min_engagement_count` | number | — | Min engagement filter |
 | `max_post_age_days` | number | — | Max post age filter |
 | `require_verified` | boolean | false | Verified accounts only |

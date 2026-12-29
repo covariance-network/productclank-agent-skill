@@ -460,7 +460,8 @@ Create a new Communiply campaign. **Cost: 10 credits.**
 | `reply_tag_accounts` | string[] | fallback | **X only, used with `"flag"`.** Up to 2 handles, brand first then founder. Omitted → `mention_accounts`, then the product's X handle |
 | `visibility` | enum | `"public"` | `"public"` = drafts enter the community earn feed and network members post them (each posted reply bills you 20 credits); `"private"` = drafts stay yours to post |
 | `post_visibility` | enum | follows `visibility` | Visibility of each discovered post, independent of the campaign. `"public"` campaign + `"private"` posts = **held mode**: drafts arrive but nothing is claimable until `POST …/publish` releases the ones you approve |
-| `min_follower_count` | number | 100 | Minimum followers for targets |
+| `language` | enum | English | **X only.** Language of the posts found and of the drafts: `he` (Hebrew), `es` (Spanish), `pt` (Portuguese), `fr` (French). Omit for English. Keywords are searched as given, so write them in that language. `400` on other platforms or for another value. Change it later with `PATCH /agents/campaigns/{id}` (`null` = English; keywords are not translated) |
+| `min_follower_count` | number | 100 | Minimum followers for targets (30 with `language: "he"`) |
 | `min_engagement_count` | number | null | Minimum engagement threshold |
 | `max_post_age_days` | number | null | Maximum post age |
 | `require_verified` | boolean | false | Only verified accounts |

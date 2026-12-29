@@ -5,6 +5,11 @@ All notable changes to the ProductClank Agent Skill will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.15.0] - 2026-12-29
+
+### Added
+- Discover campaigns on X take `language`: `he`, `es`, `pt` or `fr`. It sets the language of the posts found and of the drafts. Omit it for English.
+
 ## [3.13.0] - 2026-12-03
 
 ### Fixed - Boost docs now match the live API
